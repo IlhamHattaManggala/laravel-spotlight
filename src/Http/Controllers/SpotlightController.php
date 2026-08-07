@@ -24,9 +24,14 @@ final class SpotlightController extends Controller
         ]);
     }
 
-    public function execute(Request $request, string $id): JsonResponse
+    public function execute(Request $request, string $id): mixed
     {
-        $result = Spotlight::executeCommand($id);
+        $user = $request->user();
+        $result = Spotlight::executeCommand($id, $user);
+
+        if ($result instanceof \Symfony\Component\HttpFoundation\Response) {
+            return $result;
+        }
 
         return response()->json([
             'success' => true,

@@ -30,3 +30,13 @@ it('restricts commands when closure check returns false', function () {
     $authorized = Spotlight::getCommandsForUser(null);
     expect($authorized)->toHaveCount(0);
 });
+
+it('aborts execution with 403 when trying to execute unauthorized command', function () {
+    $command = SpotlightCommand::make('Secret Admin Command')
+        ->when(fn ($user) => false);
+
+    Spotlight::register($command);
+
+    expect(fn () => Spotlight::executeCommand($command->getId(), null))
+        ->toThrow(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+});

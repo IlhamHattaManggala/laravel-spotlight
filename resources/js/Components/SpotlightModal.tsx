@@ -18,6 +18,8 @@ export const SpotlightModal: React.FC = () => {
   const [asyncResults, setAsyncResults] = useState<ModelSearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
+  const modalRef = React.useRef<HTMLDivElement>(null);
+
   const toggleModal = useCallback(() => setIsOpen((prev) => !prev), []);
   const closeModal = useCallback(() => {
     setIsOpen(false);
@@ -25,7 +27,7 @@ export const SpotlightModal: React.FC = () => {
     setSelectedIndex(0);
   }, []);
 
-  // Global Keyboard Listener for Cmd+K / Ctrl+K
+  // Global Event Listener for Cmd+K / Ctrl+K and custom 'spotlight:open' / 'spotlight:toggle' events
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === shortcutKey.toLowerCase()) {
@@ -36,9 +38,51 @@ export const SpotlightModal: React.FC = () => {
       }
     };
 
+    const handleCustomOpen = () => setIsOpen(true);
+    const handleCustomToggle = () => toggleModal();
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('spotlight:open', handleCustomOpen);
+    window.addEventListener('spotlight:toggle', handleCustomToggle);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('spotlight:open', handleCustomOpen);
+      window.removeEventListener('spotlight:toggle', handleCustomToggle);
+    };
   }, [shortcutKey, isOpen, toggleModal, closeModal]);
+
+  // Keyboard Focus Trapping inside open Modal (WCAG 2.1 AA)
+  useEffect(() => {
+    if (!isOpen || !modalRef.current) return;
+
+    const modalElement = modalRef.current;
+    const focusableElements = modalElement.querySelectorAll<HTMLElement>(
+      'input, button, [href], tabIndex, [tabindex]:not([tabindex="-1"])'
+    );
+
+    const firstElement = focusableElements[0];
+    const lastElement = focusableElements[focusableElements.length - 1];
+
+    const handleTabTrap = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab' || focusableElements.length === 0) return;
+
+      if (e.shiftKey) {
+        if (document.activeElement === firstElement) {
+          e.preventDefault();
+          lastElement?.focus();
+        }
+      } else {
+        if (document.activeElement === lastElement) {
+          e.preventDefault();
+          firstElement?.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleTabTrap);
+    return () => window.removeEventListener('keydown', handleTabTrap);
+  }, [isOpen]);
 
   // Client Search Filter
   const filteredCommands = useMemo(() => {
@@ -116,7 +160,14 @@ export const SpotlightModal: React.FC = () => {
     if ('url' in item && item.url) {
       router.visit(item.url);
     } else if ('id' in item) {
-      fetch(`/spotlight/execute/${item.id}`, { method: 'POST' });
+      router.post(
+        `/spotlight/execute/${item.id}`,
+        {},
+        {
+          preserveState: true,
+          preserveScroll: true,
+        }
+      );
     }
   };
 
@@ -144,7 +195,10 @@ export const SpotlightModal: React.FC = () => {
       <div className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity" onClick={closeModal} />
 
       {/* Modal Dialog */}
-      <div className="relative mx-auto max-w-xl transform rounded-xl bg-white dark:bg-gray-900 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 transition-all overflow-hidden">
+      <div
+        ref={modalRef}
+        className="relative mx-auto max-w-xl transform rounded-xl bg-white dark:bg-gray-900 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 transition-all overflow-hidden"
+      >
         <SpotlightInput value={query} onChange={setQuery} onKeyDown={handleKeyDown} />
 
         <div className="max-h-96 overflow-y-auto p-2 scrollbar-thin">

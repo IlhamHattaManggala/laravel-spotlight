@@ -67,11 +67,15 @@ final class SpotlightRegistry
         return $this->commands->get($id);
     }
 
-    public function executeCommand(string $id): mixed
+    public function executeCommand(string $id, ?Authorizable $user = null): mixed
     {
         $command = $this->findCommand($id);
 
         if ($command instanceof SpotlightCommand) {
+            if (! $command->isAuthorized($user)) {
+                abort(403, 'Unauthorized Spotlight command execution.');
+            }
+
             return $command->execute();
         }
 

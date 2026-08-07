@@ -16,6 +16,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.0.1] - 2026-08-07
+
+### Added & Fixed
+* ⚡ **Reactive Inertia Action Execution**: Changed command execution in `SpotlightModal.tsx` from `fetch()` to `router.post()` to ensure flash messages (`back()->with('success', ...)`) and page state update reactively.
+* 🔒 **Backend Authorization Protection**: Enforced `$command->isAuthorized($user)` check inside `SpotlightRegistry::executeCommand` and `SpotlightController` to prevent unauthorized execution (aborts with `403 Forbidden`).
+* ♿ **Keyboard Focus Trapping**: Added `Tab` and `Shift+Tab` focus trapping inside `SpotlightModal.tsx` for WCAG 2.1 AA compliance.
+* 🌐 **Global Open Events**: Added listeners for `'spotlight:open'` and `'spotlight:toggle'` window events.
+* 📝 **Facade PHPDoc Updates**: Updated `@method` tag in `Spotlight` facade for full IDE & static analysis support.
+
+---
+
 ## [1.0.0] - 2026-08-06
 
 ### Summary

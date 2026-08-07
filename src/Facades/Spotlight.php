@@ -14,7 +14,7 @@ use Manggala\Spotlight\Core\SpotlightRegistry;
  * @method static \Illuminate\Support\Collection getCommands()
  * @method static \Illuminate\Support\Collection getSearchProviders()
  * @method static \Illuminate\Support\Collection getCommandsForUser(?\Illuminate\Contracts\Auth\Access\Authorizable $user = null)
- * @method static mixed executeCommand(string $id)
+ * @method static mixed executeCommand(string $id, ?\Illuminate\Contracts\Auth\Access\Authorizable $user = null)
  * @method static \Illuminate\Support\Collection searchModels(string $query, ?\Illuminate\Contracts\Auth\Access\Authorizable $user = null)
  * @method static void clear()
  *

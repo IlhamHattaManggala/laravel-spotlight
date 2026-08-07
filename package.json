@@ -1,6 +1,6 @@
 {
     "name": "@manggala/laravel-spotlight",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Frontend React component overlay for manggala/laravel-spotlight command palette",
     "main": "dist/index.js",
     "module": "dist/index.mjs",
