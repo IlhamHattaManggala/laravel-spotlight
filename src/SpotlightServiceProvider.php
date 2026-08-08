@@ -44,6 +44,14 @@ final class SpotlightServiceProvider extends ServiceProvider
         $this->registerRoutes();
         $this->registerMiddleware($router);
         $this->registerHelpers();
+        $this->registerBridges();
+    }
+
+    private function registerBridges(): void
+    {
+        /** @var SpotlightRegistry $registry */
+        $registry = $this->app->make('spotlight');
+        \Manggala\Spotlight\Bridges\ManggalaSuiteBridge::registerAutoDiscoveredCommands($registry);
     }
 
     private function registerRoutes(): void
